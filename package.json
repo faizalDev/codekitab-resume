@@ -1,0 +1,22 @@
+{
+  "name": "codekitab-resume",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Free ATS-friendly resume builder for students at resume.codekitab.com",
+  "main": "server.js",
+  "scripts": {
+    "build": "esbuild src/app.js src/count.js --bundle --minify --splitting --format=esm --target=es2020 --outdir=public/js --chunk-names=c-[hash] --entry-names=[name]",
+    "start": "node server.js",
+    "dev": "npm run build && PORT=3090 SITE_URL=http://localhost:3090 node --env-file-if-exists=.env server.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@expo-google-fonts/arimo": "^0.4.3",
+    "@expo-google-fonts/carlito": "^0.4.1",
+    "@expo-google-fonts/tinos": "^0.4.2",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

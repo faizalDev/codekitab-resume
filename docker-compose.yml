@@ -1,0 +1,19 @@
+# CodeKitab resume builder. One small web service behind Coolify's proxy; no database.
+# Set STATS_KEY (8 or more characters) in Coolify to open /stats; without it the page does not exist.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      SITE_URL: ${SITE_URL:-https://resume.codekitab.com}
+      STORE_URL: ${STORE_URL:-https://www.codekitab.com}
+      STATS_KEY: ${STATS_KEY:-}
+    volumes:
+      - stats:/stats # daily totals, kept across deploys
+    cpus: 0.25
+    mem_limit: 192m
+
+volumes:
+  stats:

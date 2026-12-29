@@ -1,0 +1,9 @@
+node_modules
+.git
+.DS_Store
+.env
+public/js
+test
+scripts
+.claude
+.stats

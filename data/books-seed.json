@@ -1,0 +1,72 @@
+[
+ {
+  "title": "Python Programming for Indian Students",
+  "handle": "python-programming-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/python_01.png?v=1798448220&width=300"
+ },
+ {
+  "title": "DSA with Python for Indian Students",
+  "handle": "dsa-with-python-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/dsapy_01.png?v=1798446913&width=300"
+ },
+ {
+  "title": "Data Science with Python for Indian Students",
+  "handle": "data-science-with-python-for-indian-students",
+  "price": 699,
+  "mrp": 1299,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/ds_01.png?v=1798446913&width=300"
+ },
+ {
+  "title": "DBMS for Indian Students",
+  "handle": "dbms-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/ck_dbms_01_hero.png?v=1798446913&width=300"
+ },
+ {
+  "title": "SQL for Indian Students",
+  "handle": "sql-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/ck_sql_01_hero.png?v=1798446913&width=300"
+ },
+ {
+  "title": "JavaScript for Indian Students",
+  "handle": "javascript-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/js_01.png?v=1798446913&width=300"
+ },
+ {
+  "title": "C++ Programming for Indian Students",
+  "handle": "cpp-programming-book-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/cpp_01.png?v=1798446913&width=300"
+ },
+ {
+  "title": "HTML & CSS for Indian Students",
+  "handle": "html-css-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/html_01.png?v=1798446913&width=300"
+ },
+ {
+  "title": "DSA with Java for Indian Students",
+  "handle": "dsa-with-java-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/dsajava_01_hero.png?v=1798446913&width=300"
+ },
+ {
+  "title": "Java Programming for Indian Students",
+  "handle": "java-programming-for-indian-students",
+  "price": 499,
+  "mrp": 799,
+  "image": "https://cdn.shopify.com/s/files/1/0721/5326/8333/files/java_01.png?v=1798446913&width=300"
+ }
+]
