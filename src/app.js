@@ -100,16 +100,18 @@ function summaryOf(key) {
   const c = lines(data[key]).length; return c ? 'Added' : '';
 }
 function section(key) {
+  const all = ['basics', ...data.order], next = all[all.indexOf(key) + 1];
   const on = open.has(key), title = key === 'basics' ? 'Contact details' : SECTIONS[key];
   return `<section class="sec${on ? ' on' : ''}" data-key="${key}">
-    <div class="sec-head"><button type="button" class="sec-t" aria-expanded="${on}" aria-controls="s-${key}" data-act="toggle" data-key="${key}"><h2>${title}</h2><span data-sum="${key}">${esc(summaryOf(key))}</span>${DOWN}</button>
+    <div class="sec-head"><button type="button" class="sec-t" aria-expanded="${on}" aria-controls="s-${key}" data-act="toggle" data-key="${key}"><i class="tick" aria-hidden="true"></i><h2>${title}</h2><span data-sum="${key}">${esc(summaryOf(key))}</span>${DOWN}</button>
     ${key === 'basics' ? '' : `<button type="button" class="grip" data-key="${key}" aria-label="Reorder ${title}: drag, or press the up and down arrow keys" title="Drag to reorder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>`}</div>
-    <div class="sec-body" id="s-${key}"${on ? '' : ' hidden'}>${on ? forms[key]() : ''}</div></section>`;
+    <div class="sec-body" id="s-${key}"${on ? '' : ' hidden'}>${on ? forms[key]() + (next ? `<button type="button" class="btn next" data-act="next" data-from="${key}" data-key="${next}">Next: ${SECTIONS[next]}</button>` : '') : ''}</div></section>`;
 }
 const renderForm = () => { $('#form').innerHTML = section('basics') + data.order.map(section).join(''); };
 const redraw = (key) => { $(`.sec[data-key="${key}"]`).outerHTML = section(key); };
 
 // ---------- preview, checklist, job match ----------
+const small = matchMedia('(max-width: 899px)'); // same width as in styles.css
 let timer, saveWarned, started = false;
 function changed() {
   clearTimeout(timer);
@@ -125,7 +127,7 @@ function refresh() {
   const empty = isEmpty(data);
   const shown = empty ? { ...SAMPLES['btech-cse'], style: data.style, photo: data.photo } : data;
   current = layout(shown);
-  $('#sheets').innerHTML = current.pages.map((_, i) => pageSvg(current, i, `Resume preview, page ${i + 1} of ${current.pages.length}`)).join('');
+  drawPages();
   $('#sheets').classList.toggle('ghost', empty);
   $('#example').hidden = !empty;
   for (const el of document.querySelectorAll('[data-sum]')) el.textContent = summaryOf(el.dataset.sum);
@@ -135,6 +137,22 @@ function refresh() {
   renderInterview();
   clearTimeout(pickTimer);
   pickTimer = setTimeout(renderPicker, 350);
+}
+// The section being edited, marked on the page. Only the preview shows it; files are made from `current`.
+let editing = '';
+function mark(key) { if (key !== editing) { editing = key; drawPages(); } }
+function drawPages() {
+  const n = current.pages.length;
+  const sheets = current.pages.map((ops, i) => {
+    const mine = editing && !isEmpty(data) ? ops.filter((o) => o.sec === editing && o.k === 'text') : [];
+    const svg = pageSvg(current, i, `Resume preview, page ${i + 1} of ${n}`);
+    if (!mine.length) return svg;
+    const y1 = Math.min(...mine.map((o) => o.y - o.size)) - 3, y2 = Math.max(...mine.map((o) => o.y)) + 6, x = current.T.margin - 12;
+    return svg.replace('</svg>', `<rect x="${x}" y="${y1}" width="4" height="${y2 - y1}" rx="2" fill="#fbb524"/></svg>`);
+  });
+  $('#sheets').innerHTML = sheets.join('');
+  $('#pages').textContent = (n > 1 ? `${n} pages. ` : '') + (small.matches ? 'Tap the page to zoom' : 'Click any part to edit it');
+  $('#live-open').innerHTML = pageSvg(current, 0, '').replace('role="img" aria-label=""', 'aria-hidden="true"');
 }
 function renderCheck(empty) {
   const list = empty ? [] : checkResume(data, current), todo = list.filter((c) => !c.ok);
@@ -199,16 +217,24 @@ function addSkill(name, group) {
 }
 
 // Design picker: a small live page for each design, drawn from the resume itself
-let pickTimer;
+let pickTimer, shownDesign;
+// Bring the chosen design into view when it changes, for example after opening a sample
+function showDesign(move = true) {
+  const el = $('#designs'), mine = $('#designs :checked')?.closest('.design');
+  if (!mine?.offsetHeight || data.style.template === shownDesign) return;
+  shownDesign = data.style.template;
+  if (move) { el.scrollTop = mine.offsetTop - 14; el.scrollLeft = mine.offsetLeft - 14; }
+}
 function renderPicker() {
   clearTimeout(pickTimer);
   const shown = isEmpty(data) ? { ...SAMPLES['btech-cse'], photo: data.photo } : data, s = data.style;
-  const el = $('#designs'), at = el.scrollLeft, focus = el.contains(document.activeElement);
+  const el = $('#designs'), at = el.scrollLeft, down = el.scrollTop, focus = el.contains(document.activeElement);
   el.innerHTML = Object.entries(TEMPLATES).map(([k, t]) => {
     const l = layout({ ...shown, style: { ...s, template: k, accent: k === s.template ? s.accent : t.accent } });
     return `<label class="design"><input type="radio" name="template" value="${k}"${k === s.template ? ' checked' : ''}><span class="mini">${pageSvg(l, 0, '').replace('role="img" aria-label=""', 'aria-hidden="true"')}</span><span class="dn">${t.name}</span></label>`;
   }).join('');
-  el.scrollLeft = at;
+  el.scrollLeft = at; el.scrollTop = down;
+  showDesign(!focus);
   if (focus) el.querySelector(':checked').focus();
 }
 function renderTools() {
@@ -220,21 +246,34 @@ function renderTools() {
 }
 
 // ---------- views ----------
-const small = matchMedia('(max-width: 999px)');
 function view(v) {
   if (v === 'preview' && !small.matches) v = 'edit';
   $('#app').dataset.view = v;
+  showLive(); showDesign();
   for (const t of document.querySelectorAll('.views button')) t.setAttribute('aria-selected', t.dataset.view === v);
   if (small.matches) scrollTo(0, 0);
   if (v === 'interview') { renderInterview(); count('interview'); }
 }
-small.addEventListener('change', () => view($('#app').dataset.view));
+small.addEventListener('change', () => { zoom(false); view($('#app').dataset.view); drawPages(); });
+// A small live page in the corner while typing on a phone. It stays above the keyboard.
+let liveOff = false;
+function showLive() { $('#live').hidden = liveOff || !small.matches || $('#app').dataset.view !== 'edit'; }
+const vv = window.visualViewport;
+const lift = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px');
+if (vv) { vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); }
+function zoom(on) {
+  $('#sheets').classList.toggle('zoom', on);
+  const b = $('#btn-zoom'); b.textContent = on ? 'Show whole page' : 'Zoom in'; b.setAttribute('aria-pressed', on);
+}
 function go(sec) {
   if (sec === 'design') { view('preview'); return; }
   view('edit');
   open.add(sec); redraw(sec);
   const el = $(`.sec[data-key="${sec}"]`);
-  el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', panel = $('#p-edit');
+  if (small.matches) el.scrollIntoView({ block: 'start', behavior });
+  else panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8; // the form only, not the window
+  mark(sec);
   el.querySelector('input, textarea')?.focus({ preventScroll: true });
 }
 let toastTimer;
@@ -441,6 +480,10 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const { act, key, i } = b.dataset;
   if (b.matches('.views button')) view(b.dataset.view);
+  else if (b.id === 'btn-zoom') zoom(!$('#sheets').classList.contains('zoom'));
+  else if (b.id === 'live-open') view('preview');
+  else if (b.id === 'live-close') { liveOff = true; showLive(); }
+  else if (act === 'next') { open.delete(b.dataset.from); redraw(b.dataset.from); go(key); }
   else if (act === 'toggle') {
     open.has(key) ? open.delete(key) : open.add(key);
     redraw(key); $(`.sec[data-key="${key}"] .sec-t`).focus();
@@ -520,7 +563,18 @@ document.addEventListener('pointerdown', (e) => {
   };
   addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
 });
-$('#sheets').addEventListener('click', () => { if (small.matches) $('#sheets').classList.toggle('zoom'); });
+$('#sheets').addEventListener('click', (e) => {
+  if (small.matches) { zoom(!$('#sheets').classList.contains('zoom')); return; }
+  const svg = e.target.closest('svg');
+  if (!svg || isEmpty(data)) return;
+  const r = svg.getBoundingClientRect(), y = ((e.clientY - r.top) / r.height) * 841.89;
+  const ops = current.pages[[...$('#sheets').children].indexOf(svg)].filter((o) => o.k === 'text');
+  if (ops.length) go(ops.reduce((a, o) => (Math.abs(o.y - o.size / 2 - y) < Math.abs(a.y - a.size / 2 - y) ? o : a)).sec);
+});
+document.addEventListener('focusin', (e) => {
+  const key = e.target.closest('.sec')?.dataset.key;
+  if (key) mark(key);
+});
 addEventListener('pagehide', save);
 document.addEventListener('submit', (e) => { if (e.target.id === 'name-form') { doc.name = $('#new-name').value.trim(); refresh(); } });
 // Another tab changed or deleted this resume: follow it rather than overwrite it
@@ -529,8 +583,7 @@ addEventListener('storage', (e) => {
 });
 
 $('#jd').value = doc.jd;
-renderForm(); renderTools(); refresh(); renderPicker();
-$('#designs :checked')?.closest('.design').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+renderForm(); renderTools(); refresh(); renderPicker(); showLive();
 const want = new URLSearchParams(location.search).get('sample');
 if (want && Object.hasOwn(SAMPLES, want)) {
   history.replaceState(null, '', location.pathname);

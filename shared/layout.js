@@ -119,7 +119,9 @@ function flow(blocks, T, accent, scale, photo) {
     if (pic) { pic.short = Math.max(0, pic.y + PHOTO_H - y); if (pages.length === 1) y += pic.short + (band ? 0 : 3); }
     if (band) { pages[0].unshift(rect(0, 0, PAGE.w, y + 13 * scale, accent)); y += 15 * scale; }
   };
+  let sec = 'basics'; // every op remembers its section, so a click on the page can open it in the form
   blocks.forEach((b) => {
+    if (b.k === 'heading') sec = b.key;
     if (inTop && !isTop(b)) endTop();
     if (b.k === 'name') {
       const sz = T.nameSize * Math.max(scale, 0.92);
@@ -183,6 +185,7 @@ function flow(blocks, T, accent, scale, photo) {
       y += 0.8 * scale;
     } else if (b.k === 'para') { put(b.runs, size); y += 0.8 * scale; }
     prev = b.k;
+    for (const p of pages.slice(-2)) for (let i = p.length - 1; i >= 0 && !p[i].sec; i--) p[i].sec = sec;
   });
   if (inTop) endTop();
   if (T.strip) for (const p of pages) p.unshift(rect(0, 0, PAGE.w, 9, accent));

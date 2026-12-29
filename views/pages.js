@@ -128,10 +128,11 @@ ${top(store, `<button class="btn btn-go" id="btn-download">${I.down}Download</bu
     <div class="designs" id="designs" role="radiogroup" aria-label="Design"></div>
     <div class="tools" id="tools"></div>
     <p class="example" id="example" hidden>Example resume. Yours appears here as you type.</p>
-    <p class="zoom-tip">Tap the page to zoom in or out.</p>
+    <div class="pagebar"><span id="pages"></span><button type="button" id="btn-zoom" aria-pressed="false">Zoom in</button></div>
     <div class="sheets" id="sheets"></div>
   </section>
 </main>
+<div class="live" id="live" hidden><button type="button" id="live-open" aria-label="Open the full preview"></button><button type="button" id="live-close" aria-label="Hide the small preview">${icon('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>
 <div class="more">
   <section id="samples"><h2>Fresher resume samples</h2><p class="lead">${PAGES.length} complete one-page resumes in ${Object.keys(TEMPLATES).length} designs. Open one to read why it works, then edit it as your own.</p>${allSamples()}</section>
   <section class="cols">
